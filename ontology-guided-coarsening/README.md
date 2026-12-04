@@ -121,7 +121,7 @@ On the real data, `build_data.py` should report:
 - 17,754 verified papers;
 - about 10,053 concepts, with about 72.7 concepts per paper.
 
-**Exact reproduction.** PubMed indexing can change over time, so a fresh `fetch_mesh.py` run may differ slightly from the annotations used in the thesis. [To be added by the author: the `pmid_mesh.csv` used for the thesis, and the three processed files, in `data/`.] With those files you can skip steps 1–3.
+**Exact reproduction.** PubMed indexing can change over time, so a fresh `fetch_mesh.py` run may differ slightly from the annotations used in the thesis. The pmid_mesh.csv used for the thesis is in data/raw/, and the three processed files are in data/processed/. With these files, steps 1–3 can be skipped and all results reproduced exactly.
 
 The Planetoid PubMed and Cora graphs are downloaded automatically by PyTorch Geometric into `data/pyg/`.
 
