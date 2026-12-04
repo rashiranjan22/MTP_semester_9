@@ -1,0 +1,65 @@
+patched
+=== /kaggle/working/results/exp5_keep30 ===
+setting  rate                                    contrast  diff_points   std  p_holm             verdict
+   full 0.005              feat+pseudo:MeSH  vs  pseudo:X        4.310 2.233   0.001              BETTER
+   full 0.005                  feat+pseudo:MeSH  vs  base        6.945 4.082   0.003              BETTER
+   full 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        6.735 2.795   0.000              BETTER
+   full 0.005                feat+pseudo:MeSH  vs  full:X        2.040 3.092   0.266 no clear difference
+   full 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -1.770 3.446   0.277 no clear difference
+   full 0.010              feat+pseudo:MeSH  vs  pseudo:X        3.565 0.690   0.000              BETTER
+   full 0.010                  feat+pseudo:MeSH  vs  base        6.940 2.186   0.000              BETTER
+   full 0.010 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        4.860 1.302   0.000              BETTER
+   full 0.010                feat+pseudo:MeSH  vs  full:X        3.120 1.035   0.000              BETTER
+   full 0.010           feat+pseudo:MeSH  vs  full:X+MeSH        0.245 1.201   1.000 no clear difference
+   full 0.020              feat+pseudo:MeSH  vs  pseudo:X        3.645 0.739   0.000              BETTER
+   full 0.020                  feat+pseudo:MeSH  vs  base        7.325 1.405   0.000              BETTER
+   full 0.020 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        4.680 0.752   0.000              BETTER
+   full 0.020                feat+pseudo:MeSH  vs  full:X        3.365 1.097   0.000              BETTER
+   full 0.020           feat+pseudo:MeSH  vs  full:X+MeSH        0.645 1.040   0.163 no clear difference
+=== /kaggle/working/results/exp5_robust ===
+          setting  rate                                    contrast  diff_points   std  p_holm             verdict
+             full 0.005              feat+pseudo:MeSH  vs  pseudo:X        5.395 3.040   0.003              BETTER
+             full 0.005                  feat+pseudo:MeSH  vs  base        9.685 3.740   0.000              BETTER
+             full 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        6.520 2.125   0.000              BETTER
+             full 0.005                feat+pseudo:MeSH  vs  full:X        2.940 2.260   0.021              BETTER
+             full 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -0.870 2.509   0.301 no clear difference
+             full 0.010              feat+pseudo:MeSH  vs  pseudo:X        2.735 0.655   0.000              BETTER
+             full 0.010                  feat+pseudo:MeSH  vs  base        6.990 2.394   0.000              BETTER
+             full 0.010 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        4.010 1.319   0.000              BETTER
+             full 0.010                feat+pseudo:MeSH  vs  full:X        2.745 1.152   0.000              BETTER
+             full 0.010           feat+pseudo:MeSH  vs  full:X+MeSH       -0.130 1.358   0.769 no clear difference
+             full 0.020              feat+pseudo:MeSH  vs  pseudo:X        3.295 0.814   0.000              BETTER
+             full 0.020                  feat+pseudo:MeSH  vs  base        7.020 1.326   0.000              BETTER
+             full 0.020 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        4.160 1.198   0.000              BETTER
+             full 0.020                feat+pseudo:MeSH  vs  full:X        2.695 1.050   0.000              BETTER
+             full 0.020           feat+pseudo:MeSH  vs  full:X+MeSH       -0.025 1.053   0.942 no clear difference
+      full|dm_org 0.005              feat+pseudo:MeSH  vs  pseudo:X        3.740 2.924   0.023              BETTER
+      full|dm_org 0.005                  feat+pseudo:MeSH  vs  base        8.030 3.191   0.000              BETTER
+      full|dm_org 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        4.610 1.873   0.000              BETTER
+      full|dm_org 0.005                feat+pseudo:MeSH  vs  full:X        1.285 2.540   0.577 no clear difference
+      full|dm_org 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -1.240 2.487   0.577 no clear difference
+      full|dm_org 0.010              feat+pseudo:MeSH  vs  pseudo:X        2.000 0.507   0.000              BETTER
+      full|dm_org 0.010                  feat+pseudo:MeSH  vs  base        6.255 2.542   0.000              BETTER
+      full|dm_org 0.010 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        3.150 1.025   0.000              BETTER
+      full|dm_org 0.010                feat+pseudo:MeSH  vs  full:X        2.010 1.211   0.004              BETTER
+      full|dm_org 0.010           feat+pseudo:MeSH  vs  full:X+MeSH        0.015 1.565   1.000 no clear difference
+      full|dm_org 0.020              feat+pseudo:MeSH  vs  pseudo:X        2.480 0.678   0.000              BETTER
+      full|dm_org 0.020                  feat+pseudo:MeSH  vs  base        6.205 1.201   0.000              BETTER
+      full|dm_org 0.020 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        3.245 0.731   0.000              BETTER
+      full|dm_org 0.020                feat+pseudo:MeSH  vs  full:X        1.880 1.044   0.002              BETTER
+      full|dm_org 0.020           feat+pseudo:MeSH  vs  full:X+MeSH       -0.155 0.934   0.613 no clear difference
+full|dm_org_metab 0.005              feat+pseudo:MeSH  vs  pseudo:X        4.225 2.990   0.012              BETTER
+full|dm_org_metab 0.005                  feat+pseudo:MeSH  vs  base        8.515 3.615   0.000              BETTER
+full|dm_org_metab 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        5.290 1.984   0.000              BETTER
+full|dm_org_metab 0.005                feat+pseudo:MeSH  vs  full:X        1.770 2.564   0.227 no clear difference
+full|dm_org_metab 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -1.215 2.799   0.609 no clear difference
+full|dm_org_metab 0.010              feat+pseudo:MeSH  vs  pseudo:X        2.100 0.733   0.000              BETTER
+full|dm_org_metab 0.010                  feat+pseudo:MeSH  vs  base        6.355 2.604   0.000              BETTER
+full|dm_org_metab 0.010 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        3.315 1.443   0.000              BETTER
+full|dm_org_metab 0.010                feat+pseudo:MeSH  vs  full:X        2.110 1.263   0.004              BETTER
+full|dm_org_metab 0.010           feat+pseudo:MeSH  vs  full:X+MeSH       -0.500 1.608   0.702 no clear difference
+full|dm_org_metab 0.020              feat+pseudo:MeSH  vs  pseudo:X        2.670 0.629   0.000              BETTER
+full|dm_org_metab 0.020                  feat+pseudo:MeSH  vs  base        6.395 1.041   0.000              BETTER
+full|dm_org_metab 0.020 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf        3.610 0.752   0.000              BETTER
+full|dm_org_metab 0.020                feat+pseudo:MeSH  vs  full:X        2.070 1.168   0.002              BETTER
+full|dm_org_metab 0.020           feat+pseudo:MeSH  vs  full:X+MeSH       -0.650 1.278   0.427 no clear difference

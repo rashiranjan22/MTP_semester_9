@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/pyg/
+data/raw/
+third_party/
+results/runs/
+tests/synthetic_raw/
+tests/synthetic_processed/
+tests/out/
+tests/logs/
+.ipynb_checkpoints/
+log.txt            # written by the official STPGC code into the working folder

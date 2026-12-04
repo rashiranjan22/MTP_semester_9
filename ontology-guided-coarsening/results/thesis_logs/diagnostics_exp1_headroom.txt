@@ -1,0 +1,86 @@
+device=cuda
+nodes=17754 undirected_edges=36368 classes=[3422, 7162, 7170] mesh_concepts=10053 mean_concepts/node=72.7
+'Diabetes Mellitus' tree prefixes found: ['C18.452.394.750', 'C19.246']; subtree cols=18, 'diabet*' cols=19
+Share of each class carrying each 'Diabetes Mellitus*' concept:
+                                 class 0  class 1  class 2
+Diabetes Mellitus                  1.000    1.000    1.000
+Diabetes Mellitus, Experimental    1.000    0.005    0.016
+Diabetes Mellitus, Type 1          0.053    0.007    1.000
+Diabetes Mellitus, Lipoatrophic    0.000    0.002    0.000
+Diabetes Mellitus, Type 2          0.028    1.000    0.103
+=== Exp 1: headroom from class-pure merges (keep 30% of nodes) ===
+                                    acc  macro_f1  kept  purity  acc_ci95  macro_f1_ci95  kept_ci95  purity_ci95
+rate  mode                                                                                                      
+0.005 A unconstrained             0.799     0.790   0.3   0.881     0.012          0.014        0.0        0.001
+      B train-label constrained   0.800     0.789   0.3   0.881     0.013          0.018        0.0        0.001
+      C oracle-pure merges        0.807     0.799   0.3   0.978     0.010          0.012        0.0        0.001
+      D oracle + non-test labels  0.865     0.859   0.3   0.978     0.005          0.007        0.0        0.001
+      full graph                  0.801     0.792   1.0     NaN     0.010          0.010        0.0          NaN
+0.010 A unconstrained             0.816     0.809   0.3   0.881     0.006          0.006        0.0        0.001
+      B train-label constrained   0.816     0.809   0.3   0.881     0.006          0.006        0.0        0.001
+      C oracle-pure merges        0.820     0.812   0.3   0.978     0.010          0.010        0.0        0.001
+      D oracle + non-test labels  0.865     0.859   0.3   0.978     0.005          0.007        0.0        0.001
+      full graph                  0.825     0.818   1.0     NaN     0.008          0.009        0.0          NaN
+0.020 A unconstrained             0.826     0.820   0.3   0.881     0.005          0.006        0.0        0.001
+      B train-label constrained   0.829     0.823   0.3   0.881     0.007          0.007        0.0        0.001
+      C oracle-pure merges        0.833     0.825   0.3   0.978     0.007          0.007        0.0        0.001
+      D oracle + non-test labels  0.865     0.859   0.3   0.978     0.005          0.007        0.0        0.001
+      full graph                  0.839     0.831   1.0     NaN     0.006          0.007        0.0          NaN
+Paired differences in test accuracy (uncorrected p-values):
+ rate                                                contrast  mean_diff   ci95      p
+0.005       B train-label constrained  minus  A unconstrained     0.0005 0.0053 0.8369
+0.010       B train-label constrained  minus  A unconstrained    -0.0008 0.0016 0.2577
+0.020       B train-label constrained  minus  A unconstrained     0.0031 0.0064 0.3034
+0.005  C oracle-pure merges  minus  B train-label constrained     0.0072 0.0126 0.2292
+0.010  C oracle-pure merges  minus  B train-label constrained     0.0040 0.0082 0.3001
+0.020  C oracle-pure merges  minus  B train-label constrained     0.0035 0.0049 0.1419
+0.005 D oracle + non-test labels  minus  C oracle-pure merges     0.0582 0.0107 0.0000
+0.010 D oracle + non-test labels  minus  C oracle-pure merges     0.0454 0.0102 0.0000
+0.020 D oracle + non-test labels  minus  C oracle-pure merges     0.0325 0.0083 0.0000
+0.005                 full graph  minus  C oracle-pure merges    -0.0054 0.0088 0.2024
+0.010                 full graph  minus  C oracle-pure merges     0.0054 0.0088 0.1977
+0.020                 full graph  minus  C oracle-pure merges     0.0063 0.0053 0.0250
+Done in 144s. CSVs in /content/drive/MyDrive/ontology_falcon/validation/results_keep30
+device=cuda
+nodes=17754 undirected_edges=36368 classes=[3422, 7162, 7170] mesh_concepts=10053 mean_concepts/node=72.7
+'Diabetes Mellitus' tree prefixes found: ['C18.452.394.750', 'C19.246']; subtree cols=18, 'diabet*' cols=19
+Share of each class carrying each 'Diabetes Mellitus*' concept:
+                                 class 0  class 1  class 2
+Diabetes Mellitus                  1.000    1.000    1.000
+Diabetes Mellitus, Experimental    1.000    0.005    0.016
+Diabetes Mellitus, Type 1          0.053    0.007    1.000
+Diabetes Mellitus, Lipoatrophic    0.000    0.002    0.000
+Diabetes Mellitus, Type 2          0.028    1.000    0.103
+=== Exp 1: headroom from class-pure merges (keep 10% of nodes) ===
+                                    acc  macro_f1   kept  purity  acc_ci95  macro_f1_ci95  kept_ci95  purity_ci95
+rate  mode                                                                                                       
+0.005 A unconstrained             0.774     0.763  0.100   0.799     0.018          0.019      0.000        0.004
+      B train-label constrained   0.789     0.780  0.100   0.799     0.014          0.015      0.000        0.004
+      C oracle-pure merges        0.600     0.591  0.156   0.977     0.036          0.034      0.001        0.001
+      D oracle + non-test labels  0.835     0.833  0.156   0.977     0.010          0.010      0.001        0.001
+      full graph                  0.801     0.792  1.000     NaN     0.010          0.010      0.000          NaN
+0.010 A unconstrained             0.799     0.792  0.100   0.799     0.012          0.014      0.000        0.004
+      B train-label constrained   0.797     0.791  0.100   0.799     0.010          0.009      0.000        0.004
+      C oracle-pure merges        0.637     0.634  0.156   0.977     0.049          0.050      0.001        0.001
+      D oracle + non-test labels  0.836     0.834  0.156   0.977     0.010          0.010      0.001        0.001
+      full graph                  0.825     0.818  1.000     NaN     0.008          0.009      0.000          NaN
+0.020 A unconstrained             0.807     0.799  0.100   0.799     0.009          0.011      0.000        0.004
+      B train-label constrained   0.807     0.801  0.100   0.803     0.008          0.009      0.000        0.003
+      C oracle-pure merges        0.628     0.624  0.156   0.977     0.046          0.050      0.001        0.001
+      D oracle + non-test labels  0.835     0.833  0.156   0.977     0.010          0.010      0.001        0.001
+      full graph                  0.839     0.831  1.000     NaN     0.006          0.007      0.000          NaN
+Paired differences in test accuracy (uncorrected p-values):
+ rate                                                contrast  mean_diff   ci95      p
+0.005       B train-label constrained  minus  A unconstrained     0.0154 0.0205 0.1230
+0.010       B train-label constrained  minus  A unconstrained    -0.0021 0.0133 0.7229
+0.020       B train-label constrained  minus  A unconstrained     0.0002 0.0064 0.9588
+0.005  C oracle-pure merges  minus  B train-label constrained    -0.1892 0.0368 0.0000
+0.010  C oracle-pure merges  minus  B train-label constrained    -0.1597 0.0500 0.0000
+0.020  C oracle-pure merges  minus  B train-label constrained    -0.1787 0.0449 0.0000
+0.005 D oracle + non-test labels  minus  C oracle-pure merges     0.2353 0.0369 0.0000
+0.010 D oracle + non-test labels  minus  C oracle-pure merges     0.1984 0.0489 0.0000
+0.020 D oracle + non-test labels  minus  C oracle-pure merges     0.2070 0.0435 0.0000
+0.005                 full graph  minus  C oracle-pure merges     0.2013 0.0350 0.0000
+0.010                 full graph  minus  C oracle-pure merges     0.1876 0.0513 0.0000
+0.020                 full graph  minus  C oracle-pure merges     0.2105 0.0467 0.0000
+Done in 152s. CSVs in /content/drive/MyDrive/ontology_falcon/validation/results_keep10

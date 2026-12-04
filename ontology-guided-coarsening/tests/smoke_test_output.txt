@@ -1,0 +1,464 @@
+== 1/6 synthetic raw files + build_data.py
+synthetic raw files written to tests/synthetic_raw: 18217 papers in the table, 326 MeSH descriptors
+[1] Planetoid PubMed: 19717 papers, 500 features
+[1] LINQS table: 18217 rows, 500 features
+[2] exact matches: one 18214, ambiguous 5, none 1498 | dropped (raw row matched twice) 2, dropped (label differs) 3 | label agreement 99.984% | VERIFIED 18209
+[3] MeSH: 326 descriptors in the XML, 18217 annotated PMIDs, 0 assigned descriptors without a tree number
+[3] matrix (18209, 326), 22.1 concepts per verified paper, 0 papers without concepts
+written: tests/synthetic_processed/verified_idx.npy, tests/synthetic_processed/mesh.npz, tests/synthetic_processed/mesh_vocab.tsv
+== 2/6 STPGC setup (clone + patch)
+== 3/6 STPGC on Cora (reproduction path), 1 run
+device=cpu dataset=cora nodes=2708 directed_edges=10556 avg_degree=3.90 | guides=['none'] edge_q=0.3
+  rate=public seed=0 ratio=0.5 theta1=15 code   guide=none          q=nan  acc=0.8290 homophily=0.890 (0.6s, total 4s)
+  rate=public seed=0 ratio=0.5 theta1=15 strict guide=none          q=nan  acc=0.7840 homophily=0.752 (0.4s, total 8s)
+
+=== Summary (mean over runs/seeds; edge_q=-1 means not applicable) ===
+                                             acc  acc_std  val_acc  kept  train_supernodes  supernode_purity  coarse_homophily
+rate   ratio theta1 protocol guide edge_q                                                                                     
+public 0.5   15     code     none  -1.0    0.829      NaN    0.794   0.5             127.0            0.9459            0.8904
+                    strict   none  -1.0    0.784      NaN    0.756   0.5             125.0            0.9369            0.7522
+
+=== Accuracy difference vs strict baseline (paired; Holm-corrected within rate/ratio) ===
+  rate  ratio  theta1          variant  diff_vs_strict  std  n   p  p_holm
+public    0.5      15 code/none/q=-1.0           0.045  NaN  1 NaN     NaN
+
+Saved tests/out/cora/stpgc_cora_20261204_190110.csv
+== 4/6 Attempt 1: STPGC strict + ontology/control guides on PubMed, 1 split
+device=cpu dataset=pubmed nodes=18209 directed_edges=75230 avg_degree=4.13 | guides=['none', 'mesh', 'mesh_shuffled', 'tfidf', 'random'] edge_q=0.3
+  MeSH guide: dropped 4 Diabetes Mellitus subtree columns
+  rate=0.005 seed=0 ratio=0.1 theta1=10 strict guide=none          q=nan  acc=0.7380 homophily=0.753 (3.9s, total 54s)
+  rate=0.005 seed=0 ratio=0.1 theta1=10 strict guide=mesh          q=0.3  acc=0.7165 homophily=0.751 (4.2s, total 62s)
+  rate=0.005 seed=0 ratio=0.1 theta1=10 strict guide=mesh_shuffled q=0.3  acc=0.7375 homophily=0.739 (3.9s, total 71s)
+  rate=0.005 seed=0 ratio=0.1 theta1=10 strict guide=tfidf         q=0.3  acc=0.7020 homophily=0.748 (4.0s, total 79s)
+  rate=0.005 seed=0 ratio=0.1 theta1=10 strict guide=random        q=0.3  acc=0.6850 homophily=0.742 (3.8s, total 87s)
+
+=== Summary (mean over runs/seeds; edge_q=-1 means not applicable) ===
+                                                       acc  acc_std  val_acc  kept  train_supernodes  supernode_purity  coarse_homophily
+rate  ratio theta1 protocol   guide         edge_q                                                                                      
+0.005 1.0   0      full_graph none          -1.0    0.7580      NaN    0.774   1.0               NaN               NaN               NaN
+      0.1   10     strict     none          -1.0    0.7380      NaN    0.750   0.1              84.0            0.8050            0.7529
+                              mesh           0.3    0.7165      NaN    0.740   0.1              86.0            0.8241            0.7511
+                              mesh_shuffled  0.3    0.7375      NaN    0.736   0.1              87.0            0.8011            0.7391
+                              tfidf          0.3    0.7020      NaN    0.750   0.1              87.0            0.8180            0.7478
+                              random         0.3    0.6850      NaN    0.702   0.1              88.0            0.7980            0.7423
+
+=== Accuracy difference vs strict baseline (paired; Holm-corrected within rate/ratio) ===
+ rate  ratio  theta1                    variant  diff_vs_strict  std  n   p  p_holm
+0.005    0.1      10          strict/mesh/q=0.3         -0.0215  NaN  1 NaN     NaN
+0.005    0.1      10 strict/mesh_shuffled/q=0.3         -0.0005  NaN  1 NaN     NaN
+0.005    0.1      10        strict/random/q=0.3         -0.0530  NaN  1 NaN     NaN
+0.005    0.1      10         strict/tfidf/q=0.3         -0.0360  NaN  1 NaN     NaN
+
+Saved tests/out/attempt1/stpgc_pubmed_20261204_190243.csv
+== 5/6 diagnostics (experiments 1-4), 2 splits
+device=cpu
+nodes=18209 undirected_edges=37615 classes=[3799, 7132, 7278] mesh_concepts=326 mean_concepts/node=22.1
+'Diabetes Mellitus' tree prefixes found: ['C18.452.394.750', 'C19.246']; subtree cols=4, 'diabet*' cols=4
+
+Share of each class carrying each 'Diabetes Mellitus*' concept:
+                                 class 0  class 1  class 2
+Diabetes Mellitus                    1.0      1.0      1.0
+Diabetes Mellitus, Experimental      1.0      0.0      0.0
+Diabetes Mellitus, Type 1            0.0      0.0      1.0
+Diabetes Mellitus, Type 2            0.0      1.0      0.0
+
+=== Exp 3: can each block ALONE predict the class? (logistic regression) ===
+                                   acc  macro_f1  acc_ci95  macro_f1_ci95
+rate  block                                                              
+0.005 TF-IDF features (X)        0.652     0.650     0.038          0.009
+      MeSH SVD-64                0.946     0.946     0.095          0.087
+      MeSH no-DM-subtree SVD-64  0.824     0.825     0.057          0.054
+      MeSH no-diabet* SVD-64     0.824     0.825     0.057          0.054
+      MeSH rows shuffled         0.362     0.338     0.067          0.025
+      Random block               0.362     0.333     0.019          0.014
+0.200 TF-IDF features (X)        0.796     0.787     0.019          0.035
+      MeSH SVD-64                1.000     1.000     0.000          0.000
+      MeSH no-DM-subtree SVD-64  0.953     0.952     0.079          0.090
+      MeSH no-diabet* SVD-64     0.953     0.952     0.079          0.090
+      MeSH rows shuffled         0.404     0.308     0.181          0.105
+      Random block               0.398     0.303     0.003          0.017
+
+=== Exp 2: does similarity separate same-class from cross-class edges? ===
+same-class edge fraction (homophily) = 0.799
+Single-signal AUC:
+  TF-IDF cosine                    0.539
+  MeSH cosine                      0.845
+  MeSH no-DM-subtree cosine        0.668
+  MeSH no-diabet* cosine           0.668
+  MeSH shuffled cosine             0.504
+  graph-SVD cosine                 0.489
+  random                           0.499
+Added value over TF-IDF (5-fold CV logistic regression on edge similarities):
+                                    model  cv_auc     sd  gain_over_tfidf
+                       TF-IDF cosine only  0.5386 0.0059           0.0000
+              TF-IDF cosine + MeSH cosine  0.8396 0.0077           0.3010
+TF-IDF cosine + MeSH no-DM-subtree cosine  0.6611 0.0071           0.1226
+   TF-IDF cosine + MeSH no-diabet* cosine  0.6611 0.0071           0.1226
+     TF-IDF cosine + MeSH shuffled cosine  0.5380 0.0049          -0.0006
+         TF-IDF cosine + graph-SVD cosine  0.5411 0.0042           0.0026
+                   TF-IDF cosine + random  0.5382 0.0061          -0.0004
+
+=== Exp 1: headroom from class-pure merges (keep 30% of nodes) ===
+  exp1 rate=0.005 seed=0 done
+  exp1 rate=0.005 seed=1 done
+                                    acc  macro_f1  kept  purity  coarse_homophily  acc_ci95  macro_f1_ci95
+rate  mode                                                                                                
+0.005 full graph                  0.786     0.783   1.0     NaN               NaN     0.156          0.149
+      A unconstrained             0.792     0.785   0.3   0.875             0.815     0.172          0.170
+      B train-label preferred     0.784     0.780   0.3   0.875             0.815     0.172          0.154
+      C oracle-preferred merges   0.795     0.789   0.3   0.939             0.748     0.003          0.021
+      D oracle + non-test labels  0.861     0.857   0.3   0.939             0.748     0.000          0.005
+  return hypotest_fun_in(*args, **kwds)
+
+Paired differences in test accuracy (uncorrected p-values):
+ rate                                                     contrast  mean_diff   ci95      p
+0.005              B train-label preferred  minus  A unconstrained    -0.0080 0.0000 0.0000
+0.005    C oracle-preferred merges  minus  B train-label preferred     0.0108 0.1684 0.5661
+0.005 D oracle + non-test labels  minus  C oracle-preferred merges     0.0662 0.0032 0.0024
+0.005                   full graph  minus  B train-label preferred     0.0023 0.0159 0.3228
+
+=== Exp 4: ontology for SUPERVISION - pseudo-labelling unlabelled supernodes (keep 10% of nodes) ===
+  exp4 rate=0.005 seed=0 done
+  exp4 rate=0.005 seed=1 done
+                                            acc  macro_f1  n_pseudo  pseudo_acc  tau  acc_ci95  macro_f1_ci95
+rate  source                                                                                                 
+0.005 none (training labels only)         0.784     0.780       0.0         NaN  NaN     0.051          0.057
+      oracle non-test labels (REFERENCE)  0.843     0.838    1600.5         NaN  NaN     0.006          0.026
+      self-training (GCN on X + graph)    0.780     0.777    1352.0       0.817  0.3     0.076          0.087
+      TF-IDF (features only)              0.760     0.759    1005.0       0.755  0.7     0.556          0.526
+      MeSH no-DM (ontology only)          0.836     0.831    1359.5       0.896  0.4     0.124          0.081
+      TF-IDF + MeSH no-DM                 0.796     0.795    1530.0       0.813  0.3     0.356          0.327
+      TF-IDF + MeSH shuffled (control)    0.758     0.754    1488.0       0.704  0.3     0.680          0.693
+      TF-IDF + random block (control)     0.757     0.757    1232.5       0.726  0.6     0.654          0.628
+      MeSH full (LEAKY, reference only)   0.849     0.843    1323.0       0.987  0.7     0.044          0.073
+(coarse graph: kept=0.100, supernode purity=0.798, coarse homophily=0.785, supernodes with a training node=80)
+
+Paired differences in test accuracy (Holm-corrected within each label rate):
+ rate                                                             contrast  mean_diff   ci95      p  p_holm
+0.005           TF-IDF (features only)  minus  none (training labels only)    -0.0243 0.5051 0.6513     1.0
+0.005 self-training (GCN on X + graph)  minus  none (training labels only)    -0.0035 0.0254 0.3305     1.0
+0.005              TF-IDF + MeSH no-DM  minus  none (training labels only)     0.0120 0.3049 0.7048     1.0
+0.005                   TF-IDF + MeSH no-DM  minus  TF-IDF (features only)     0.0363 0.2001 0.2609     1.0
+0.005         TF-IDF + MeSH no-DM  minus  self-training (GCN on X + graph)     0.0155 0.2795 0.6093     1.0
+0.005         TF-IDF + MeSH no-DM  minus  TF-IDF + MeSH shuffled (control)     0.0380 0.3240 0.3763     1.0
+0.005          TF-IDF + MeSH no-DM  minus  TF-IDF + random block (control)     0.0390 0.2986 0.3452     1.0
+0.005            MeSH no-DM (ontology only)  minus  TF-IDF (features only)     0.0765 0.6798 0.3885     1.0
+
+Done in 435s. CSVs in tests/out/diagnostics
+== 6/6 Attempt 2: ontology inside supernodes (all removal levels, both feature settings), 1 split
+device=cpu nodes=18209 directed_edges=75230 (expect 17754 / 72736 for the verified subgraph)
+  MeSH level 'dm': dropped 4 concepts, kept 322  (Diabetes Mellitus subtree removed (default; removes the label-naming terms))
+  MeSH level 'dm_org': dropped 15 concepts, kept 311  (dm + all Organisms terms (MeSH tree B), Persons/age groups (M01) and check tags (Humans, Rats, Male, ...))
+  MeSH level 'dm_org_metab': dropped 21 concepts, kept 305  (dm_org + every Nutritional/Metabolic (C18) and Endocrine (C19) disease term)
+rate=0.005 seed=0 ratio=0.1 kept=0.100 (869s)  full:base=0.738  full:feat+pseudo:MeSH=0.859  full|dm_org:feat+pseudo:MeSH=0.827  full|dm_org_metab:feat+pseudo:MeSH=0.824  weak:base=0.762  weak:feat+pseudo:MeSH=0.869  weak|dm_org:feat+pseudo:MeSH=0.852  weak|dm_org_metab:feat+pseudo:MeSH=0.842
+rate=0.005 seed=1 ratio=0.1 kept=0.100 (1629s)  full:base=0.659  full:feat+pseudo:MeSH=0.894  full|dm_org:feat+pseudo:MeSH=0.891  full|dm_org_metab:feat+pseudo:MeSH=0.883  weak:base=0.719  weak:feat+pseudo:MeSH=0.883  weak|dm_org:feat+pseudo:MeSH=0.868  weak|dm_org_metab:feat+pseudo:MeSH=0.875
+
+Saved tests/out/attempt2/exp5_20261204_191010.csv
+
+=== Test accuracy (%), mean ± std over seeds  [files: 1, seeds per cell: 2-2] ===
+rate                                           0.005
+setting           variant                           
+full              full:X                  77.9 ± 3.0
+                  full:X+MeSH             89.3 ± 0.7
+                  full:X+MeSH_shuffled    76.1 ± 3.2
+                  base                    69.9 ± 5.6
+                  feat+MeSH               77.1 ± 6.0
+                  feat+MeSH_shuffled      67.8 ± 5.6
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           78.4 ± 3.9
+                  pseudo:X+MeSH_shuffled  74.4 ± 6.4
+                  feat+pseudo:MeSH        87.7 ± 2.5
+                  feat+pseudo:MeSH_shuf   74.0 ± 6.0
+full|dm_org       full:X                  77.9 ± 3.0
+                  full:X+MeSH             88.2 ± 0.1
+                  full:X+MeSH_shuffled    74.5 ± 2.9
+                  base                    69.9 ± 5.6
+                  feat+MeSH               74.9 ± 6.1
+                  feat+MeSH_shuffled      67.3 ± 4.7
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           78.0 ± 4.1
+                  pseudo:X+MeSH_shuffled  74.5 ± 5.6
+                  feat+pseudo:MeSH        85.9 ± 4.5
+                  feat+pseudo:MeSH_shuf   72.8 ± 5.0
+full|dm_org_metab full:X                  77.9 ± 3.0
+                  full:X+MeSH             87.5 ± 0.5
+                  full:X+MeSH_shuffled    75.0 ± 2.7
+                  base                    69.9 ± 5.6
+                  feat+MeSH               73.7 ± 6.9
+                  feat+MeSH_shuffled      67.2 ± 7.0
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           77.5 ± 4.3
+                  pseudo:X+MeSH_shuffled  74.0 ± 5.8
+                  feat+pseudo:MeSH        85.4 ± 4.2
+                  feat+pseudo:MeSH_shuf   73.3 ± 2.8
+weak              full:X                  77.3 ± 1.9
+                  full:X+MeSH             86.0 ± 2.4
+                  full:X+MeSH_shuffled    74.6 ± 1.2
+                  base                    74.0 ± 3.1
+                  feat+MeSH               81.0 ± 1.2
+                  feat+MeSH_shuffled      73.0 ± 3.8
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.3 ± 0.2
+                  pseudo:X+MeSH_shuffled  75.9 ± 2.2
+                  feat+pseudo:MeSH        87.6 ± 1.0
+                  feat+pseudo:MeSH_shuf   75.0 ± 0.7
+weak|dm_org       full:X                  77.3 ± 1.9
+                  full:X+MeSH             85.1 ± 1.7
+                  full:X+MeSH_shuffled    73.6 ± 1.5
+                  base                    74.0 ± 3.1
+                  feat+MeSH               79.1 ± 0.8
+                  feat+MeSH_shuffled      72.8 ± 3.4
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.7 ± 0.2
+                  pseudo:X+MeSH_shuffled  74.6 ± 1.6
+                  feat+pseudo:MeSH        86.0 ± 1.1
+                  feat+pseudo:MeSH_shuf   73.8 ± 1.9
+weak|dm_org_metab full:X                  77.3 ± 1.9
+                  full:X+MeSH             83.8 ± 2.4
+                  full:X+MeSH_shuffled    74.2 ± 1.6
+                  base                    74.0 ± 3.1
+                  feat+MeSH               78.5 ± 2.7
+                  feat+MeSH_shuffled      72.0 ± 3.7
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.7 ± 1.6
+                  pseudo:X+MeSH_shuffled  75.8 ± 3.7
+                  feat+pseudo:MeSH        85.9 ± 2.3
+                  feat+pseudo:MeSH_shuf   75.2 ± 2.7
+
+=== Key comparisons (accuracy points; paired over seeds; Holm within setting/rate) ===
+          setting  rate                                    contrast  diff_points    std  n     p  p_holm             verdict
+             full 0.005                         feat+MeSH  vs  base        7.275  0.460  2 0.028   0.256 no clear difference
+             full 0.005           feat+MeSH  vs  feat+MeSH_shuffled        9.375  0.460  2 0.022   0.233 no clear difference
+             full 0.005                  feat+MeSH  vs  feat+random       11.625  0.247  2 0.010   0.115 no clear difference
+             full 0.005                 pseudo:X+MeSH  vs  pseudo:X        3.475  1.520  2 0.191   0.955 no clear difference
+             full 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.975  2.510  2 0.267   0.955 no clear difference
+             full 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+             full 0.005                  feat+pseudo:MeSH  vs  base       17.800  8.061  2 0.197   0.955 no clear difference
+             full 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       13.700  3.465  2 0.113   0.809 no clear difference
+             full 0.005                feat+pseudo:MeSH  vs  full:X        9.775  0.460  2 0.021   0.233 no clear difference
+             full 0.005                     full:X+MeSH  vs  full:X       11.375  3.642  2 0.142   0.850 no clear difference
+             full 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -1.600  3.182  2 0.606   1.000 no clear difference
+             full 0.005              feat+pseudo:MeSH  vs  pseudo:X       12.800  2.899  2 0.101   0.809 no clear difference
+      full|dm_org 0.005                         feat+MeSH  vs  base        5.050  0.566  2 0.050   0.453 no clear difference
+      full|dm_org 0.005           feat+MeSH  vs  feat+MeSH_shuffled        7.625  1.450  2 0.085   0.681 no clear difference
+      full|dm_org 0.005                  feat+MeSH  vs  feat+random        9.400  0.141  2 0.007   0.081 no clear difference
+      full|dm_org 0.005                 pseudo:X+MeSH  vs  pseudo:X        3.075  1.308  2 0.186   0.913 no clear difference
+      full|dm_org 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.475  1.450  2 0.183   0.913 no clear difference
+      full|dm_org 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+      full|dm_org 0.005                  feat+pseudo:MeSH  vs  base       16.025 10.076  2 0.266   0.913 no clear difference
+      full|dm_org 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       13.075  0.460  2 0.016   0.174 no clear difference
+      full|dm_org 0.005                feat+pseudo:MeSH  vs  full:X        8.000  1.556  2 0.087   0.681 no clear difference
+      full|dm_org 0.005                     full:X+MeSH  vs  full:X       10.275  2.864  2 0.124   0.743 no clear difference
+      full|dm_org 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -2.275  4.419  2 0.599   1.000 no clear difference
+      full|dm_org 0.005              feat+pseudo:MeSH  vs  pseudo:X       11.025  0.884  2 0.036   0.361 no clear difference
+full|dm_org_metab 0.005                         feat+MeSH  vs  base        3.825  1.308  2 0.151   1.000 no clear difference
+full|dm_org_metab 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.475  0.177  2 0.012   0.147 no clear difference
+full|dm_org_metab 0.005                  feat+MeSH  vs  feat+random        8.175  0.601  2 0.033   0.364 no clear difference
+full|dm_org_metab 0.005                 pseudo:X+MeSH  vs  pseudo:X        2.650  1.131  2 0.187   1.000 no clear difference
+full|dm_org_metab 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.500  1.485  2 0.186   1.000 no clear difference
+full|dm_org_metab 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+full|dm_org_metab 0.005                  feat+pseudo:MeSH  vs  base       15.500  9.758  2 0.267   1.000 no clear difference
+full|dm_org_metab 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.075  1.450  2 0.054   0.514 no clear difference
+full|dm_org_metab 0.005                feat+pseudo:MeSH  vs  full:X        7.475  1.237  2 0.074   0.593 no clear difference
+full|dm_org_metab 0.005                     full:X+MeSH  vs  full:X        9.575  3.500  2 0.161   1.000 no clear difference
+full|dm_org_metab 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -2.100  4.738  2 0.644   1.000 no clear difference
+full|dm_org_metab 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.500  1.202  2 0.051   0.514 no clear difference
+             weak 0.005                         feat+MeSH  vs  base        7.000  1.909  2 0.121   1.000 no clear difference
+             weak 0.005           feat+MeSH  vs  feat+MeSH_shuffled        8.075  2.581  2 0.142   1.000 no clear difference
+             weak 0.005                  feat+MeSH  vs  feat+random        9.025  2.652  2 0.130   1.000 no clear difference
+             weak 0.005                 pseudo:X+MeSH  vs  pseudo:X        4.675  2.227  2 0.207   1.000 no clear difference
+             weak 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        4.400  2.404  2 0.235   1.000 no clear difference
+             weak 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+             weak 0.005                  feat+pseudo:MeSH  vs  base       13.550  4.101  2 0.134   1.000 no clear difference
+             weak 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.625  0.318  2 0.011   0.136 no clear difference
+             weak 0.005                feat+pseudo:MeSH  vs  full:X       10.300  2.899  2 0.125   1.000 no clear difference
+             weak 0.005                     full:X+MeSH  vs  full:X        8.725  0.530  2 0.027   0.301 no clear difference
+             weak 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        1.575  3.429  2 0.633   1.000 no clear difference
+             weak 0.005              feat+pseudo:MeSH  vs  pseudo:X       11.975  3.429  2 0.127   1.000 no clear difference
+      weak|dm_org 0.005                         feat+MeSH  vs  base        5.075  2.298  2 0.197   1.000 no clear difference
+      weak|dm_org 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.325  2.581  2 0.179   1.000 no clear difference
+      weak|dm_org 0.005                  feat+MeSH  vs  feat+random        7.100  3.041  2 0.187   1.000 no clear difference
+      weak|dm_org 0.005                 pseudo:X+MeSH  vs  pseudo:X        5.025  2.227  2 0.193   1.000 no clear difference
+      weak|dm_org 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        6.025  1.379  2 0.102   1.000 no clear difference
+      weak|dm_org 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+      weak|dm_org 0.005                  feat+pseudo:MeSH  vs  base       11.950  4.243  2 0.157   1.000 no clear difference
+      weak|dm_org 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.200  3.041  2 0.111   1.000 no clear difference
+      weak|dm_org 0.005                feat+pseudo:MeSH  vs  full:X        8.700  3.041  2 0.154   1.000 no clear difference
+      weak|dm_org 0.005                     full:X+MeSH  vs  full:X        7.825  0.177  2 0.010   0.122 no clear difference
+      weak|dm_org 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        0.875  2.864  2 0.740   1.000 no clear difference
+      weak|dm_org 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.375  3.571  2 0.152   1.000 no clear difference
+weak|dm_org_metab 0.005                         feat+MeSH  vs  base        4.450  0.424  2 0.043   0.471 no clear difference
+weak|dm_org_metab 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.450  0.990  2 0.069   0.688 no clear difference
+weak|dm_org_metab 0.005                  feat+MeSH  vs  feat+random        6.475  1.167  2 0.081   0.726 no clear difference
+weak|dm_org_metab 0.005                 pseudo:X+MeSH  vs  pseudo:X        5.025  3.995  2 0.326   1.000 no clear difference
+weak|dm_org_metab 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        4.800  5.233  2 0.418   1.000 no clear difference
+weak|dm_org_metab 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+weak|dm_org_metab 0.005                  feat+pseudo:MeSH  vs  base       11.800  5.445  2 0.201   1.000 no clear difference
+weak|dm_org_metab 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       10.600  5.020  2 0.206   1.000 no clear difference
+weak|dm_org_metab 0.005                feat+pseudo:MeSH  vs  full:X        8.550  4.243  2 0.215   1.000 no clear difference
+weak|dm_org_metab 0.005                     full:X+MeSH  vs  full:X        6.475  0.460  2 0.032   0.383 no clear difference
+weak|dm_org_metab 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        2.075  4.702  2 0.645   1.000 no clear difference
+weak|dm_org_metab 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.225  4.773  2 0.203   1.000 no clear difference
+
+How to read: MeSH helps only if 'X vs MeSH' rows are BETTER *and* MeSH also beats its shuffled/random controls.
+
+=== Test accuracy (%), mean ± std over seeds  [files: 2, seeds per cell: 2-2] ===
+rate                                           0.005
+setting           variant                           
+full              full:X                  77.9 ± 3.0
+                  full:X+MeSH             89.3 ± 0.7
+                  full:X+MeSH_shuffled    76.1 ± 3.2
+                  base                    69.9 ± 5.6
+                  feat+MeSH               77.1 ± 6.0
+                  feat+MeSH_shuffled      67.8 ± 5.6
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           78.4 ± 3.9
+                  pseudo:X+MeSH_shuffled  74.4 ± 6.4
+                  feat+pseudo:MeSH        87.7 ± 2.5
+                  feat+pseudo:MeSH_shuf   74.0 ± 6.0
+full|dm_org       full:X                  77.9 ± 3.0
+                  full:X+MeSH             88.2 ± 0.1
+                  full:X+MeSH_shuffled    74.5 ± 2.9
+                  base                    69.9 ± 5.6
+                  feat+MeSH               74.9 ± 6.1
+                  feat+MeSH_shuffled      67.3 ± 4.7
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           78.0 ± 4.1
+                  pseudo:X+MeSH_shuffled  74.5 ± 5.6
+                  feat+pseudo:MeSH        85.9 ± 4.5
+                  feat+pseudo:MeSH_shuf   72.8 ± 5.0
+full|dm_org_metab full:X                  77.9 ± 3.0
+                  full:X+MeSH             87.5 ± 0.5
+                  full:X+MeSH_shuffled    75.0 ± 2.7
+                  base                    69.9 ± 5.6
+                  feat+MeSH               73.7 ± 6.9
+                  feat+MeSH_shuffled      67.2 ± 7.0
+                  feat+random             65.5 ± 6.3
+                  pseudo:X                74.9 ± 5.4
+                  pseudo:X+MeSH           77.5 ± 4.3
+                  pseudo:X+MeSH_shuffled  74.0 ± 5.8
+                  feat+pseudo:MeSH        85.4 ± 4.2
+                  feat+pseudo:MeSH_shuf   73.3 ± 2.8
+weak              full:X                  77.3 ± 1.9
+                  full:X+MeSH             86.0 ± 2.4
+                  full:X+MeSH_shuffled    74.6 ± 1.2
+                  base                    74.0 ± 3.1
+                  feat+MeSH               81.0 ± 1.2
+                  feat+MeSH_shuffled      73.0 ± 3.8
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.3 ± 0.2
+                  pseudo:X+MeSH_shuffled  75.9 ± 2.2
+                  feat+pseudo:MeSH        87.6 ± 1.0
+                  feat+pseudo:MeSH_shuf   75.0 ± 0.7
+weak|dm_org       full:X                  77.3 ± 1.9
+                  full:X+MeSH             85.1 ± 1.7
+                  full:X+MeSH_shuffled    73.6 ± 1.5
+                  base                    74.0 ± 3.1
+                  feat+MeSH               79.1 ± 0.8
+                  feat+MeSH_shuffled      72.8 ± 3.4
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.7 ± 0.2
+                  pseudo:X+MeSH_shuffled  74.6 ± 1.6
+                  feat+pseudo:MeSH        86.0 ± 1.1
+                  feat+pseudo:MeSH_shuf   73.8 ± 1.9
+weak|dm_org_metab full:X                  77.3 ± 1.9
+                  full:X+MeSH             83.8 ± 2.4
+                  full:X+MeSH_shuffled    74.2 ± 1.6
+                  base                    74.0 ± 3.1
+                  feat+MeSH               78.5 ± 2.7
+                  feat+MeSH_shuffled      72.0 ± 3.7
+                  feat+random             72.0 ± 3.9
+                  pseudo:X                75.6 ± 2.4
+                  pseudo:X+MeSH           80.7 ± 1.6
+                  pseudo:X+MeSH_shuffled  75.8 ± 3.7
+                  feat+pseudo:MeSH        85.9 ± 2.3
+                  feat+pseudo:MeSH_shuf   75.2 ± 2.7
+
+=== Key comparisons (accuracy points; paired over seeds; Holm within setting/rate) ===
+          setting  rate                                    contrast  diff_points    std  n     p  p_holm             verdict
+             full 0.005                         feat+MeSH  vs  base        7.275  0.460  2 0.028   0.256 no clear difference
+             full 0.005           feat+MeSH  vs  feat+MeSH_shuffled        9.375  0.460  2 0.022   0.233 no clear difference
+             full 0.005                  feat+MeSH  vs  feat+random       11.625  0.247  2 0.010   0.115 no clear difference
+             full 0.005                 pseudo:X+MeSH  vs  pseudo:X        3.475  1.520  2 0.191   0.955 no clear difference
+             full 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.975  2.510  2 0.267   0.955 no clear difference
+             full 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+             full 0.005                  feat+pseudo:MeSH  vs  base       17.800  8.061  2 0.197   0.955 no clear difference
+             full 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       13.700  3.465  2 0.113   0.809 no clear difference
+             full 0.005                feat+pseudo:MeSH  vs  full:X        9.775  0.460  2 0.021   0.233 no clear difference
+             full 0.005                     full:X+MeSH  vs  full:X       11.375  3.642  2 0.142   0.850 no clear difference
+             full 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -1.600  3.182  2 0.606   1.000 no clear difference
+             full 0.005              feat+pseudo:MeSH  vs  pseudo:X       12.800  2.899  2 0.101   0.809 no clear difference
+      full|dm_org 0.005                         feat+MeSH  vs  base        5.050  0.566  2 0.050   0.453 no clear difference
+      full|dm_org 0.005           feat+MeSH  vs  feat+MeSH_shuffled        7.625  1.450  2 0.085   0.681 no clear difference
+      full|dm_org 0.005                  feat+MeSH  vs  feat+random        9.400  0.141  2 0.007   0.081 no clear difference
+      full|dm_org 0.005                 pseudo:X+MeSH  vs  pseudo:X        3.075  1.308  2 0.186   0.913 no clear difference
+      full|dm_org 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.475  1.450  2 0.183   0.913 no clear difference
+      full|dm_org 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+      full|dm_org 0.005                  feat+pseudo:MeSH  vs  base       16.025 10.076  2 0.266   0.913 no clear difference
+      full|dm_org 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       13.075  0.460  2 0.016   0.174 no clear difference
+      full|dm_org 0.005                feat+pseudo:MeSH  vs  full:X        8.000  1.556  2 0.087   0.681 no clear difference
+      full|dm_org 0.005                     full:X+MeSH  vs  full:X       10.275  2.864  2 0.124   0.743 no clear difference
+      full|dm_org 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -2.275  4.419  2 0.599   1.000 no clear difference
+      full|dm_org 0.005              feat+pseudo:MeSH  vs  pseudo:X       11.025  0.884  2 0.036   0.361 no clear difference
+full|dm_org_metab 0.005                         feat+MeSH  vs  base        3.825  1.308  2 0.151   1.000 no clear difference
+full|dm_org_metab 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.475  0.177  2 0.012   0.147 no clear difference
+full|dm_org_metab 0.005                  feat+MeSH  vs  feat+random        8.175  0.601  2 0.033   0.364 no clear difference
+full|dm_org_metab 0.005                 pseudo:X+MeSH  vs  pseudo:X        2.650  1.131  2 0.187   1.000 no clear difference
+full|dm_org_metab 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        3.500  1.485  2 0.186   1.000 no clear difference
+full|dm_org_metab 0.005                          pseudo:X  vs  base        5.000 10.960  2 0.635   1.000 no clear difference
+full|dm_org_metab 0.005                  feat+pseudo:MeSH  vs  base       15.500  9.758  2 0.267   1.000 no clear difference
+full|dm_org_metab 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.075  1.450  2 0.054   0.514 no clear difference
+full|dm_org_metab 0.005                feat+pseudo:MeSH  vs  full:X        7.475  1.237  2 0.074   0.593 no clear difference
+full|dm_org_metab 0.005                     full:X+MeSH  vs  full:X        9.575  3.500  2 0.161   1.000 no clear difference
+full|dm_org_metab 0.005           feat+pseudo:MeSH  vs  full:X+MeSH       -2.100  4.738  2 0.644   1.000 no clear difference
+full|dm_org_metab 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.500  1.202  2 0.051   0.514 no clear difference
+             weak 0.005                         feat+MeSH  vs  base        7.000  1.909  2 0.121   1.000 no clear difference
+             weak 0.005           feat+MeSH  vs  feat+MeSH_shuffled        8.075  2.581  2 0.142   1.000 no clear difference
+             weak 0.005                  feat+MeSH  vs  feat+random        9.025  2.652  2 0.130   1.000 no clear difference
+             weak 0.005                 pseudo:X+MeSH  vs  pseudo:X        4.675  2.227  2 0.207   1.000 no clear difference
+             weak 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        4.400  2.404  2 0.235   1.000 no clear difference
+             weak 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+             weak 0.005                  feat+pseudo:MeSH  vs  base       13.550  4.101  2 0.134   1.000 no clear difference
+             weak 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.625  0.318  2 0.011   0.136 no clear difference
+             weak 0.005                feat+pseudo:MeSH  vs  full:X       10.300  2.899  2 0.125   1.000 no clear difference
+             weak 0.005                     full:X+MeSH  vs  full:X        8.725  0.530  2 0.027   0.301 no clear difference
+             weak 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        1.575  3.429  2 0.633   1.000 no clear difference
+             weak 0.005              feat+pseudo:MeSH  vs  pseudo:X       11.975  3.429  2 0.127   1.000 no clear difference
+      weak|dm_org 0.005                         feat+MeSH  vs  base        5.075  2.298  2 0.197   1.000 no clear difference
+      weak|dm_org 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.325  2.581  2 0.179   1.000 no clear difference
+      weak|dm_org 0.005                  feat+MeSH  vs  feat+random        7.100  3.041  2 0.187   1.000 no clear difference
+      weak|dm_org 0.005                 pseudo:X+MeSH  vs  pseudo:X        5.025  2.227  2 0.193   1.000 no clear difference
+      weak|dm_org 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        6.025  1.379  2 0.102   1.000 no clear difference
+      weak|dm_org 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+      weak|dm_org 0.005                  feat+pseudo:MeSH  vs  base       11.950  4.243  2 0.157   1.000 no clear difference
+      weak|dm_org 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       12.200  3.041  2 0.111   1.000 no clear difference
+      weak|dm_org 0.005                feat+pseudo:MeSH  vs  full:X        8.700  3.041  2 0.154   1.000 no clear difference
+      weak|dm_org 0.005                     full:X+MeSH  vs  full:X        7.825  0.177  2 0.010   0.122 no clear difference
+      weak|dm_org 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        0.875  2.864  2 0.740   1.000 no clear difference
+      weak|dm_org 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.375  3.571  2 0.152   1.000 no clear difference
+weak|dm_org_metab 0.005                         feat+MeSH  vs  base        4.450  0.424  2 0.043   0.471 no clear difference
+weak|dm_org_metab 0.005           feat+MeSH  vs  feat+MeSH_shuffled        6.450  0.990  2 0.069   0.688 no clear difference
+weak|dm_org_metab 0.005                  feat+MeSH  vs  feat+random        6.475  1.167  2 0.081   0.726 no clear difference
+weak|dm_org_metab 0.005                 pseudo:X+MeSH  vs  pseudo:X        5.025  3.995  2 0.326   1.000 no clear difference
+weak|dm_org_metab 0.005   pseudo:X+MeSH  vs  pseudo:X+MeSH_shuffled        4.800  5.233  2 0.418   1.000 no clear difference
+weak|dm_org_metab 0.005                          pseudo:X  vs  base        1.575  0.672  2 0.186   1.000 no clear difference
+weak|dm_org_metab 0.005                  feat+pseudo:MeSH  vs  base       11.800  5.445  2 0.201   1.000 no clear difference
+weak|dm_org_metab 0.005 feat+pseudo:MeSH  vs  feat+pseudo:MeSH_shuf       10.600  5.020  2 0.206   1.000 no clear difference
+weak|dm_org_metab 0.005                feat+pseudo:MeSH  vs  full:X        8.550  4.243  2 0.215   1.000 no clear difference
+weak|dm_org_metab 0.005                     full:X+MeSH  vs  full:X        6.475  0.460  2 0.032   0.383 no clear difference
+weak|dm_org_metab 0.005           feat+pseudo:MeSH  vs  full:X+MeSH        2.075  4.702  2 0.645   1.000 no clear difference
+weak|dm_org_metab 0.005              feat+pseudo:MeSH  vs  pseudo:X       10.225  4.773  2 0.203   1.000 no clear difference
+
+How to read: MeSH helps only if 'X vs MeSH' rows are BETTER *and* MeSH also beats its shuffled/random controls.
+SMOKE TEST PASSED
+exit 0
