@@ -1,6 +1,6 @@
 # Ontology-Guided Graph Coarsening
 
-Code for the Master of Technology thesis **"Ontology-Guided Graph Coarsening for Node Classification with Very Few Labels"** by **[Your name]**, supervised by **[Guide's name]**, [Department], [Institute], [Year].
+Code for the Master of Technology thesis **"Ontology-Guided Graph Coarsening for Node Classification with Very Few Labels"** 
 
 **Research question.** When only 0.5–2 % of the nodes are labelled, does adding ontology knowledge to graph coarsening improve node classification, beyond what any extra information would give?
 
